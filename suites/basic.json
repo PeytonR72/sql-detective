@@ -1,0 +1,148 @@
+{
+  "name": "basic",
+  "description": "20 SQL analytics questions covering common patterns and all 7 validation rules",
+  "cases": [
+    {
+      "id": "q001",
+      "question": "How many orders are in the database?",
+      "sql": "SELECT COUNT(*) AS order_count FROM orders",
+      "expected_validations": [],
+      "tags": ["aggregation", "simple"]
+    },
+    {
+      "id": "q002",
+      "question": "Show me all customer records",
+      "sql": "SELECT * FROM customers",
+      "expected_validations": ["WARN_SELECT_STAR"],
+      "tags": ["select_star"]
+    },
+    {
+      "id": "q003",
+      "question": "What is the total revenue by customer country?",
+      "sql": "SELECT c.country, SUM(o.total_amount) AS total_revenue FROM orders o JOIN customers c ON o.customer_id = c.customer_id GROUP BY c.country ORDER BY total_revenue DESC",
+      "expected_validations": [],
+      "tags": ["join", "group_by", "aggregation"]
+    },
+    {
+      "id": "q004",
+      "question": "Show me the top 5 products by price",
+      "sql": "SELECT product_id, name, price FROM products LIMIT 5",
+      "expected_validations": ["WARN_LIMIT_NO_ORDER"],
+      "tags": ["limit_no_order"]
+    },
+    {
+      "id": "q005",
+      "question": "Create a Cartesian combination of all products with themselves",
+      "sql": "SELECT p1.name AS product_a, p2.name AS product_b FROM products p1 CROSS JOIN products p2",
+      "expected_validations": ["WARN_CARTESIAN_JOIN"],
+      "tags": ["cartesian_join"]
+    },
+    {
+      "id": "q006",
+      "question": "Get all orders with customer names (missing join condition)",
+      "sql": "SELECT o.order_id, c.name FROM orders o JOIN customers c",
+      "expected_validations": ["ERR_MISSING_JOIN_CONDITION"],
+      "expect_exec_fail": true,
+      "tags": ["missing_join_condition", "expected_fail"]
+    },
+    {
+      "id": "q007",
+      "question": "How many orders were placed last month?",
+      "sql": "SELECT COUNT(*) AS order_count FROM orders",
+      "expected_validations": ["WARN_MISSING_DATE_FILTER"],
+      "tags": ["missing_date_filter"]
+    },
+    {
+      "id": "q008",
+      "question": "What is total revenue by product category?",
+      "sql": "SELECT p.category, SUM(oi.quantity * oi.unit_price) AS revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id GROUP BY p.category ORDER BY revenue DESC",
+      "expected_validations": [],
+      "tags": ["join", "group_by", "aggregation"]
+    },
+    {
+      "id": "q009",
+      "question": "How many customers are in each country?",
+      "sql": "SELECT country, COUNT(*) AS customer_count FROM customers GROUP BY country ORDER BY customer_count DESC",
+      "expected_validations": [],
+      "tags": ["group_by", "aggregation"]
+    },
+    {
+      "id": "q010",
+      "question": "Show order totals with an unaggregated column (wrong grain example)",
+      "sql": "SELECT customer_id, status, SUM(total_amount) AS total FROM orders GROUP BY customer_id",
+      "expected_validations": ["WARN_WRONG_GRAIN"],
+      "expect_exec_fail": true,
+      "tags": ["wrong_grain", "expected_fail"]
+    },
+    {
+      "id": "q011",
+      "question": "What is the average order value?",
+      "sql": "SELECT AVG(total_amount) AS avg_order_value FROM orders",
+      "expected_validations": [],
+      "tags": ["aggregation", "simple"]
+    },
+    {
+      "id": "q012",
+      "question": "Show all orders placed in 2024",
+      "sql": "SELECT order_id, customer_id, order_date, total_amount, status FROM orders WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01' ORDER BY order_date",
+      "expected_validations": [],
+      "tags": ["date_filter", "valid"]
+    },
+    {
+      "id": "q013",
+      "question": "List all product details",
+      "sql": "SELECT * FROM products",
+      "expected_validations": ["WARN_SELECT_STAR"],
+      "tags": ["select_star"]
+    },
+    {
+      "id": "q014",
+      "question": "Who are the top 10 customers by total spend?",
+      "sql": "SELECT c.customer_id, c.name, SUM(o.total_amount) AS total_spend FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name LIMIT 10",
+      "expected_validations": ["WARN_LIMIT_NO_ORDER"],
+      "tags": ["limit_no_order", "join", "group_by"]
+    },
+    {
+      "id": "q015",
+      "question": "What is the daily revenue trend for 2024?",
+      "sql": "SELECT order_date, SUM(total_amount) AS daily_revenue FROM orders WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01' GROUP BY order_date ORDER BY order_date",
+      "expected_validations": [],
+      "tags": ["date_filter", "group_by", "trend"]
+    },
+    {
+      "id": "q016",
+      "question": "Which products have never been ordered?",
+      "sql": "SELECT p.product_id, p.name, p.category FROM products p WHERE p.product_id NOT IN (SELECT DISTINCT product_id FROM order_items) ORDER BY p.name",
+      "expected_validations": [],
+      "tags": ["subquery", "not_in"]
+    },
+    {
+      "id": "q017",
+      "question": "What is the average number of items per order?",
+      "sql": "SELECT AVG(item_count) AS avg_items_per_order FROM (SELECT order_id, COUNT(*) AS item_count FROM order_items GROUP BY order_id) subq",
+      "expected_validations": [],
+      "tags": ["subquery", "aggregation"]
+    },
+    {
+      "id": "q018",
+      "question": "Show all event records",
+      "sql": "SELECT * FROM events",
+      "expected_validations": ["WARN_SELECT_STAR"],
+      "tags": ["select_star"]
+    },
+    {
+      "id": "q019",
+      "question": "How many customers signed up this year?",
+      "sql": "SELECT COUNT(*) AS new_customers FROM customers",
+      "expected_validations": ["WARN_MISSING_DATE_FILTER"],
+      "tags": ["missing_date_filter"]
+    },
+    {
+      "id": "q020",
+      "question": "What is the revenue breakdown by country and order status?",
+      "sql": "SELECT c.country, o.status, SUM(o.total_amount) AS total_revenue, COUNT(o.order_id) AS order_count FROM orders o JOIN customers c ON o.customer_id = c.customer_id GROUP BY c.country, o.status ORDER BY total_revenue DESC",
+      "expected_validations": [],
+      "tags": ["join", "group_by", "multi_dimension"]
+    }
+  ]
+}
